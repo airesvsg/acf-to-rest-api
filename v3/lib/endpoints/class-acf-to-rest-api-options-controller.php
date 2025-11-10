@@ -27,5 +27,23 @@ if ( ! class_exists( 'ACF_To_REST_API_Options_Controller' ) ) {
 			) );
 		}
 
+		/**
+		 * Check if a given request has access to get items
+		 *
+		 * @param WP_REST_Request $request Full data about the request.
+		 * @return WP_Error|bool
+		 */
+		public function get_item_permissions_check( $request ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return new WP_Error(
+					'rest_forbidden_context',
+					__( 'Sorry, you are not allowed to access options.', 'acf-to-rest-api' ),
+					array( 'status' => rest_authorization_required_code() )
+				);
+			}
+			return true;
+		}
+
 	}
 }
+
