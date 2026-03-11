@@ -51,9 +51,11 @@ if (! class_exists('ACF_To_REST_API_Donation')) {
 
 		public static function dismiss_notice()
 		{
-			if (! isset($_POST['nonce']) || ! wp_verify_nonce($_POST['nonce'], self::$action_nonce)) {
+			if (! is_user_logged_in()) {
 				wp_die();
 			}
+
+			check_ajax_referer(self::$action_nonce, 'nonce');
 
 			$user_id = get_current_user_id();
 			if ($user_id) {
