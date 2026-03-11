@@ -59,8 +59,8 @@ if (! class_exists('ACF_To_REST_API_Settings')) {
 		public static function plugin_row_meta($plugin_meta, $plugin_file, $plugin_data)
 		{
 			if (isset($plugin_data['slug']) && 'acf-to-rest-api' == $plugin_data['slug']) {
-				$plugin_meta['acf-to-rest-api-github'] = sprintf('<a href="%s" target="_blank">%s</a>', self::$github_url, esc_html__('Fork me on GitHub'));
-				$plugin_meta['acf_to_rest_api_donation'] = sprintf('<a href="%s" target="_blank" class="acf-to-rest-api-donation-button"><span class="dashicons dashicons-heart"></span> %s</a>', ACF_To_REST_API_Donation::DONATION_URL, esc_html__('Make a donation', 'acf-to-rest-api'));
+				$plugin_meta['acf-to-rest-api-github'] = sprintf('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url(self::$github_url), esc_html__('Fork me on GitHub'));
+				$plugin_meta['acf_to_rest_api_donation'] = sprintf('<a href="%s" target="_blank" rel="noopener noreferrer" class="acf-to-rest-api-donation-button"><span class="dashicons dashicons-heart"></span> %s</a>', esc_url(ACF_To_REST_API_Donation::DONATION_URL), esc_html__('Make a donation', 'acf-to-rest-api'));
 			}
 
 			return $plugin_meta;
