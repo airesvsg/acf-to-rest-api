@@ -118,7 +118,42 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 
 		public function update_item_permissions_check($request)
 		{
-			return apply_filters('acf/rest_api/item_permissions/update', current_user_can('edit_posts'), $request, $this->type);
+			if ('option' === $this->type) {
+				$permission = current_user_can('manage_options');
+			} else {
+				$permission = current_user_can('edit_posts');
+				$controller = $this->get_native_controller($request);
+				if ($controller && method_exists($controller, 'update_item_permissions_check')) {
+					$permission = $controller->update_item_permissions_check($request);
+				}
+			}
+
+			return apply_filters('acf/rest_api/item_permissions/update', $permission, $request, $this->type);
+		}
+
+		protected function get_native_controller($request)
+		{
+			switch ($this->type) {
+				case 'comment':
+					return new WP_REST_Comments_Controller;
+				case 'user':
+					return new WP_REST_Users_Controller;
+				default:
+					if (taxonomy_exists($this->type)) {
+						return new WP_REST_Terms_Controller($this->type);
+					}
+
+					if (post_type_exists($this->type)) {
+						if ('attachment' === $this->type) {
+							return new WP_REST_Attachments_Controller($this->type);
+						}
+
+						return new WP_REST_Posts_Controller($this->type);
+					}
+					break;
+			}
+
+			return null;
 		}
 
 		public function update_item($request)
