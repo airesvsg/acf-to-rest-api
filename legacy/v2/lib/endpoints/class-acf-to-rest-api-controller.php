@@ -71,6 +71,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			]);
 		}
 
+		/**
+		 * Resolve the REST base for a resource type.
+		 *
+		 * @param string $type Resource type.
+		 * @return string
+		 */
 		protected function get_rest_base($type)
 		{
 			global $wp_post_types;
@@ -127,7 +133,54 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 		 */
 		public function update_item_permissions_check($request)
 		{
-			return apply_filters('acf/rest_api/item_permissions/update', current_user_can('edit_posts'), $request, $this->type);
+			if ('option' === $this->type) {
+				$permission = current_user_can('manage_options');
+			} else {
+				$permission = current_user_can('edit_posts');
+				$controller = $this->get_native_controller($request);
+				if ($controller && method_exists($controller, 'update_item_permissions_check')) {
+					$permission = $controller->update_item_permissions_check($request);
+				}
+			}
+
+			return apply_filters('acf/rest_api/item_permissions/update', $permission, $request, $this->type);
+		}
+
+		/**
+		 * Build the matching core REST controller for permission checks.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return WP_REST_Controller|null
+		 */
+		protected function get_native_controller($request)
+		{
+			switch ($this->type) {
+				case 'comment':
+					return new WP_REST_Comments_Controller;
+				case 'user':
+					return new WP_REST_Users_Controller;
+				case 'term':
+					$taxonomy = null;
+					if ($request instanceof WP_REST_Request) {
+						$taxonomy = $request->get_param('taxonomy');
+					}
+
+					if ($taxonomy && taxonomy_exists($taxonomy)) {
+						return new WP_REST_Terms_Controller($taxonomy);
+					}
+					break;
+				default:
+					if (post_type_exists($this->type)) {
+						if ('attachment' === $this->type) {
+							return new WP_REST_Attachments_Controller($this->type);
+						}
+
+						return new WP_REST_Posts_Controller($this->type);
+					}
+					break;
+			}
+
+			return null;
 		}
 
 		/**
