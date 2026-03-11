@@ -5,13 +5,31 @@ if (! defined('ABSPATH')) {
 }
 
 if (! class_exists('ACF_To_REST_API_Controller')) {
+	/**
+	 * Legacy v2 controller for exposing ACF fields through REST endpoints.
+	 */
 	class ACF_To_REST_API_Controller extends WP_REST_Controller
 	{
 
+		/**
+		 * Resource type handled by this controller.
+		 *
+		 * @var string
+		 */
 		protected $type;
 
+		/**
+		 * Current object identifier used by ACF operations.
+		 *
+		 * @var int|string|false
+		 */
 		protected $id;
 
+		/**
+		 * Create a controller instance for a resource type.
+		 *
+		 * @param string $type Resource type.
+		 */
 		public function __construct($type)
 		{
 			$this->type = apply_filters('acf/rest_api/type', $type);
@@ -19,6 +37,11 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			$this->rest_base = $this->get_rest_base($this->type);
 		}
 
+		/**
+		 * Register prepare and insert hooks for the resource type.
+		 *
+		 * @return void
+		 */
 		public function register_hooks()
 		{
 			if ($this->type) {
@@ -27,6 +50,11 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			}
 		}
 
+		/**
+		 * Register item routes for read and update operations.
+		 *
+		 * @return void
+		 */
 		public function register_routes()
 		{
 			register_rest_route($this->namespace, '/' . $this->rest_base . '/(?P<id>[\d]+)/?(?P<field>[\w\-\_]+)?', [
@@ -56,26 +84,58 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return $type;
 		}
 
+		/**
+		 * Get ACF field data for a single item.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return array|WP_REST_Response
+		 */
 		public function get_item($request)
 		{
 			return $this->get_fields($request);
 		}
 
+		/**
+		 * Check read permissions for a single item.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return bool
+		 */
 		public function get_item_permissions_check($request)
 		{
 			return apply_filters('acf/rest_api/item_permissions/get', true, $request, $this->type);
 		}
 
+		/**
+		 * Inject ACF data into prepared REST responses.
+		 *
+		 * @param WP_REST_Response $response Response object.
+		 * @param WP_Post|WP_Comment|WP_Term|WP_User $post Prepared object.
+		 * @param WP_REST_Request $request Request object.
+		 * @return WP_REST_Response|array
+		 */
 		public function rest_prepare($response, $post, $request)
 		{
 			return $this->get_fields($request, $response, $post);
 		}
 
+		/**
+		 * Check update permissions for a single item.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return bool
+		 */
 		public function update_item_permissions_check($request)
 		{
 			return apply_filters('acf/rest_api/item_permissions/update', current_user_can('edit_posts'), $request, $this->type);
 		}
 
+		/**
+		 * Update ACF field values for a single item.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return WP_REST_Response|WP_Error
+		 */
 		public function update_item($request)
 		{
 			$item = $this->prepare_item_for_database($request);
@@ -100,6 +160,14 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return new WP_Error('cant_update_item', __('Cannot update item', 'acf-to-rest-api'), ['status' => 500]);
 		}
 
+		/**
+		 * Handle REST insert hook by normalizing request id and updating ACF.
+		 *
+		 * @param mixed $object Inserted object.
+		 * @param WP_REST_Request $request Request object.
+		 * @param bool $creating Whether the object is being created.
+		 * @return WP_REST_Response|WP_Error
+		 */
 		public function rest_insert($object, $request, $creating)
 		{
 			if ($request instanceof WP_REST_Request && ! $this->get_id($request) && $this->get_id($object)) {
@@ -109,6 +177,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return $this->update_item($request);
 		}
 
+		/**
+		 * Prepare update payload for ACF field persistence.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return array|false
+		 */
 		public function prepare_item_for_database($request)
 		{
 			$item = false;
@@ -143,6 +217,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return apply_filters('acf/rest_api/' . $this->type . '/prepare_item', $item, $request);
 		}
 
+		/**
+		 * Extract a numeric id from various object types and formats for ACF operations.
+		 *
+		 * @param mixed $object Object, response, request, or array containing an id.
+		 * @return int|false
+		 */
 		protected function get_id($object)
 		{
 			$this->id = false;
@@ -173,6 +253,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return $this->id;
 		}
 
+		/**
+		 * Convert a numeric id to the ACF object id format.
+		 *
+		 * @param mixed $object Source object used to determine id and taxonomy.
+		 * @return string|int|false
+		 */
 		protected function format_id($object)
 		{
 			$this->get_id($object);
@@ -202,6 +288,14 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return $this->id;
 		}
 
+		/**
+		 * Retrieve ACF fields for a request/object and optionally merge into response.
+		 *
+		 * @param WP_REST_Request|null $request Request object.
+		 * @param WP_REST_Response|null $response Existing response.
+		 * @param mixed $object Source object.
+		 * @return WP_REST_Response|array
+		 */
 		protected function get_fields($request, $response = null, $object = null)
 		{
 			$data  = [];
@@ -244,6 +338,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return apply_filters('acf/rest_api/' . $this->type . '/get_fields', $data, $request, $response, $object);
 		}
 
+		/**
+		 * Get registered ACF field definitions for an ACF object id.
+		 *
+		 * @param string|int $id ACF object id.
+		 * @return array|false
+		 */
 		protected function get_field_objects($id)
 		{
 			if (empty($id)) {
