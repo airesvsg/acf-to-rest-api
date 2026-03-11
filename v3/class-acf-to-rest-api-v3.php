@@ -9,8 +9,16 @@ if (! defined('ABSPATH')) {
 }
 
 if (! class_exists('ACF_To_REST_API_V3')) {
+	/**
+	 * Bootstraps and registers v3 controllers and routes.
+	 */
 	class ACF_To_REST_API_V3
 	{
+		/**
+		 * Load required v3 classes.
+		 *
+		 * @return void
+		 */
 		public static function includes()
 		{
 			require_once dirname(__FILE__) . '/lib/class-acf-to-rest-api-acf-api.php';
@@ -24,6 +32,11 @@ if (! class_exists('ACF_To_REST_API_V3')) {
 			require_once dirname(__FILE__) . '/lib/endpoints/class-acf-to-rest-api-users-controller.php';
 		}
 
+		/**
+		 * Register v3 REST routes for post types, taxonomies, and core objects.
+		 *
+		 * @return void
+		 */
 		public static function create_rest_routes()
 		{
 			foreach (get_post_types(['show_in_rest' => true], 'objects') as $post_type) {
@@ -50,6 +63,11 @@ if (! class_exists('ACF_To_REST_API_V3')) {
 			$controller->register();
 		}
 
+		/**
+		 * Render missing dependency notices.
+		 *
+		 * @return void
+		 */
 		public static function missing_notice()
 		{
 			if (! ACF_To_REST_API::is_plugin_active('rest-api')) {

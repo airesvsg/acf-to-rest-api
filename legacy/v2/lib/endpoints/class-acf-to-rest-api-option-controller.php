@@ -9,14 +9,27 @@ if (! defined('ABSPATH')) {
 }
 
 if (! class_exists('ACF_To_REST_API_Option_Controller')) {
+	/**
+	 * Legacy controller for options endpoint routes.
+	 */
 	class ACF_To_REST_API_Option_Controller extends ACF_To_REST_API_Controller
 	{
+		/**
+		 * Initialize options route base.
+		 *
+		 * @param string $type Resource type.
+		 */
 		public function __construct($type)
 		{
 			parent::__construct($type);
 			$this->rest_base = 'options';
 		}
 
+		/**
+		 * Register legacy options routes.
+		 *
+		 * @return void
+		 */
 		public function register_routes()
 		{
 			register_rest_route($this->namespace, '/' . $this->rest_base . '/?(?P<field>[\w\-\_]+)?', [

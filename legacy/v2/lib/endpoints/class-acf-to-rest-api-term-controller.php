@@ -9,8 +9,16 @@ if (! defined('ABSPATH')) {
 }
 
 if (! class_exists('ACF_To_REST_API_Term_Controller')) {
+	/**
+	 * Legacy controller for taxonomy term endpoint routes.
+	 */
 	class ACF_To_REST_API_Term_Controller extends ACF_To_REST_API_Controller
 	{
+		/**
+		 * Register legacy taxonomy term routes.
+		 *
+		 * @return void
+		 */
 		public function register_routes()
 		{
 			register_rest_route($this->namespace, '/' . $this->type . '/(?P<taxonomy>[\w\-\_]+)/(?P<id>[\d]+)/?(?P<field>[\w\-\_]+)?', [
@@ -27,6 +35,12 @@ if (! class_exists('ACF_To_REST_API_Term_Controller')) {
 			]);
 		}
 
+		/**
+		 * Return term data when taxonomy is exposed in REST.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return array|WP_Error
+		 */
 		public function get_item($request)
 		{
 			if ($this->show($request)) {
@@ -36,6 +50,12 @@ if (! class_exists('ACF_To_REST_API_Term_Controller')) {
 			return new WP_Error('rest_no_route', __('No route was found matching the URL and request method', 'acf-to-rest-api'), ['status' => 404]);
 		}
 
+		/**
+		 * Resolve taxonomy key from request taxonomy/rest_base values.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return string|false
+		 */
 		protected function get_rest_base($request)
 		{
 			global $wp_taxonomies;
@@ -57,6 +77,12 @@ if (! class_exists('ACF_To_REST_API_Term_Controller')) {
 			return $taxonomy;
 		}
 
+		/**
+		 * Check whether taxonomy is available in REST.
+		 *
+		 * @param WP_REST_Request|WP_Term $object Object containing taxonomy data.
+		 * @return bool
+		 */
 		protected function show($object)
 		{
 			global $wp_taxonomies;

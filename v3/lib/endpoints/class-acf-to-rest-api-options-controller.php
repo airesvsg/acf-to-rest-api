@@ -9,8 +9,14 @@ if (! defined('ABSPATH')) {
 }
 
 if (! class_exists('ACF_To_REST_API_Options_Controller')) {
+	/**
+	 * Handles ACF endpoint integration for options pages.
+	 */
 	class ACF_To_REST_API_Options_Controller extends ACF_To_REST_API_Controller
 	{
+		/**
+		 * Initialize options endpoint metadata.
+		 */
 		public function __construct()
 		{
 			$this->type      = 'option';
@@ -18,6 +24,11 @@ if (! class_exists('ACF_To_REST_API_Options_Controller')) {
 			parent::__construct();
 		}
 
+		/**
+		 * Register options routes with string identifiers.
+		 *
+		 * @return void
+		 */
 		public function register_routes()
 		{
 			register_rest_route($this->namespace, '/' . $this->rest_base . '/(?P<id>[\w\-\_]+)/?(?P<field>[\w\-\_]+)?', [

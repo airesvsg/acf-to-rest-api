@@ -9,19 +9,56 @@ if (! defined('ABSPATH')) {
 }
 
 if (! class_exists('ACF_To_REST_API_ACF_API')) {
+	/**
+	 * Adapts ACF field loading and identifier handling for REST controllers.
+	 */
 	class ACF_To_REST_API_ACF_API
 	{
+		/**
+		 * Current resolved object id.
+		 *
+		 * @var int|string|false|null
+		 */
 		protected $id            = null;
+
+		/**
+		 * Resource type for current request.
+		 *
+		 * @var string|null
+		 */
 		protected $type          = null;
+
+		/**
+		 * Controller class name using this adapter.
+		 *
+		 * @var string|null
+		 */
 		protected $controller    = null;
+
+		/**
+		 * Cached field objects keyed by field name.
+		 *
+		 * @var array|false|null
+		 */
 		protected $field_objects = null;
 
+		/**
+		 * Create adapter instance.
+		 *
+		 * @param string $type Resource type.
+		 * @param string|null $controller Controller class name.
+		 */
 		public function __construct($type, $controller = null)
 		{
 			$this->type = $type;
 			$this->controller = $controller;
 		}
 
+		/**
+		 * Convert internal id to ACF id format based on resource type.
+		 *
+		 * @return int|string|false|null
+		 */
 		protected function format_id()
 		{
 			if ($this->id) {
@@ -45,6 +82,12 @@ if (! class_exists('ACF_To_REST_API_ACF_API')) {
 			return $this->id;
 		}
 
+		/**
+		 * Resolve and normalize an object id from supported object shapes.
+		 *
+		 * @param mixed $object Request, response, model object, array, or numeric id.
+		 * @return int|string|false|null
+		 */
 		public function get_id($object)
 		{
 			$this->id = false;
@@ -79,6 +122,12 @@ if (! class_exists('ACF_To_REST_API_ACF_API')) {
 			return $this->format_id();
 		}
 
+		/**
+		 * Get ACF fields (or a single field) for the current request.
+		 *
+		 * @param WP_REST_Request|mixed $request Request-like object.
+		 * @return array
+		 */
 		public function get_fields($request)
 		{
 			$data  = [];
@@ -117,6 +166,11 @@ if (! class_exists('ACF_To_REST_API_ACF_API')) {
 			return apply_filters('acf/rest_api/' . $this->type . '/get_fields', $data, $request);
 		}
 
+		/**
+		 * Fallback field loader using cached field object definitions.
+		 *
+		 * @return array
+		 */
 		protected function get_fields_fallback()
 		{
 			$fields = [];
@@ -132,6 +186,12 @@ if (! class_exists('ACF_To_REST_API_ACF_API')) {
 			return $fields;
 		}
 
+		/**
+		 * Retrieve available field objects for an ACF object id.
+		 *
+		 * @param string|int $id ACF object id.
+		 * @return array|false
+		 */
 		public function get_field_objects($id)
 		{
 			if (empty($id)) {
@@ -187,6 +247,14 @@ if (! class_exists('ACF_To_REST_API_ACF_API')) {
 			return $this->field_objects;
 		}
 
+		/**
+		 * Remove fields not marked as show_in_rest.
+		 *
+		 * @param array $data Field values by name.
+		 * @param string $field Field key to validate.
+		 * @param array $field_objects Field definitions by name.
+		 * @return void
+		 */
 		public function show_in_rest(&$data, $field, $field_objects)
 		{
 			if (! array_key_exists($field, $field_objects) || ! isset($field_objects[$field]['show_in_rest']) || ! $field_objects[$field]['show_in_rest']) {
@@ -194,6 +262,12 @@ if (! class_exists('ACF_To_REST_API_ACF_API')) {
 			}
 		}
 
+		/**
+		 * Determine whether a field is editable in REST.
+		 *
+		 * @param array $field Field definition.
+		 * @return bool
+		 */
 		public function edit_in_rest($field)
 		{
 			return ! (apply_filters('acf/rest_api/field_settings/edit_in_rest', false) && isset($field['edit_in_rest']) && ! $field['edit_in_rest']);

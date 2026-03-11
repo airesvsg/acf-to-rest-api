@@ -9,29 +9,69 @@ if (! defined('ABSPATH')) {
 }
 
 if (! class_exists('ACF_To_REST_API_Controller')) {
+	/**
+	 * Base controller for v3 ACF REST endpoints.
+	 */
 	class ACF_To_REST_API_Controller extends WP_REST_Controller
 	{
+		/**
+		 * ACF API adapter instance.
+		 *
+		 * @var ACF_To_REST_API_ACF_API|null
+		 */
 		protected $acf        = null;
+
+		/**
+		 * Resource type handled by this controller.
+		 *
+		 * @var string|null
+		 */
 		protected $type       = null;
+
+		/**
+		 * Core REST controller used for list requests.
+		 *
+		 * @var WP_REST_Controller|null
+		 */
 		protected $controller = null;
 
+		/**
+		 * Default pagination/query parameters for list requests.
+		 *
+		 * @var array
+		 */
 		protected static $default_params = [
 			'page'     => 1,
 			'per_page' => 10,
 			'orderby'  => 'id',
 		];
 
+		/**
+		 * Create base controller and ACF API adapter.
+		 *
+		 * @param mixed $type Optional type metadata.
+		 */
 		public function __construct($type = null)
 		{
 			$this->namespace = 'acf/v3';
 			$this->acf = new ACF_To_REST_API_ACF_API($this->type, get_class($this));
 		}
 
+		/**
+		 * Register REST insert hook.
+		 *
+		 * @return void
+		 */
 		public function register_hooks()
 		{
 			add_action('rest_insert_' . $this->type, [$this, 'rest_insert'], 10, 3);
 		}
 
+		/**
+		 * Register single-item and collection routes.
+		 *
+		 * @return void
+		 */
 		public function register_routes()
 		{
 			register_rest_route($this->namespace, '/' . $this->rest_base . '/(?P<id>[\d]+)/?(?P<field>[\w\-\_]+)?', [
@@ -56,6 +96,11 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			]);
 		}
 
+		/**
+		 * Register the `acf` field on the resource type.
+		 *
+		 * @return void
+		 */
 		public function register_field()
 		{
 			register_rest_field($this->type, 'acf', [
@@ -67,12 +112,23 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			]);
 		}
 
+		/**
+		 * REST field callback for `acf` data.
+		 *
+		 * @param array $data Resource payload.
+		 * @return array
+		 */
 		public function register_field_callback($data)
 		{
 			$fields = $this->acf->get_fields($data);
 			return $fields['acf'];
 		}
 
+		/**
+		 * Register all routes, hooks, and fields.
+		 *
+		 * @return void
+		 */
 		public function register()
 		{
 			$this->register_routes();
@@ -80,17 +136,35 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			$this->register_field();
 		}
 
+		/**
+		 * Read a single resource ACF payload.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return WP_REST_Response
+		 */
 		public function get_item($request)
 		{
 			$fields = $this->acf->get_fields($request);
 			return rest_ensure_response($fields);
 		}
 
+		/**
+		 * Permission check for reading a single item.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return bool
+		 */
 		public function get_item_permissions_check($request)
 		{
 			return apply_filters('acf/rest_api/item_permissions/get', true, $request, $this->type);
 		}
 
+		/**
+		 * Read a collection of items with reduced ACF payloads.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return WP_REST_Response|WP_Error
+		 */
 		public function get_items($request)
 		{
 			if (! method_exists($this->controller, 'get_items')) {
@@ -115,11 +189,23 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return apply_filters('acf/rest_api/' . $this->type . '/get_items', rest_ensure_response($response), rest_ensure_request($request));
 		}
 
+		/**
+		 * Permission check for reading item collections.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return bool
+		 */
 		public function get_items_permissions_check($request)
 		{
 			return apply_filters('acf/rest_api/items_permissions/get', true, $request, $this->type);
 		}
 
+		/**
+		 * Permission check for updating an item.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return bool
+		 */
 		public function update_item_permissions_check($request)
 		{
 			if ('option' === $this->type) {
@@ -135,6 +221,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return apply_filters('acf/rest_api/item_permissions/update', $permission, $request, $this->type);
 		}
 
+		/**
+		 * Resolve matching core REST controller for permission delegation.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return WP_REST_Controller|null
+		 */
 		protected function get_native_controller($request)
 		{
 			switch ($this->type) {
@@ -160,6 +252,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return null;
 		}
 
+		/**
+		 * Persist ACF values for an item update request.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return WP_REST_Response|WP_Error
+		 */
 		public function update_item($request)
 		{
 			$item = $this->prepare_item_for_database($request);
@@ -186,6 +284,14 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return new WP_Error('cant_update_item', __('Cannot update item', 'acf-to-rest-api'), ['status' => 500]);
 		}
 
+		/**
+		 * Handle REST insert hook by setting id and updating ACF values.
+		 *
+		 * @param mixed $object Inserted object.
+		 * @param WP_REST_Request $request Request object.
+		 * @param bool $creating Whether this is a create operation.
+		 * @return WP_REST_Response|WP_Error
+		 */
 		public function rest_insert($object, $request, $creating)
 		{
 			if ($request instanceof WP_REST_Request) {
@@ -199,6 +305,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return $this->update_item($request);
 		}
 
+		/**
+		 * Build update payload from request and available ACF fields.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return array|false
+		 */
 		public function prepare_item_for_database($request)
 		{
 			$item = false;
@@ -226,6 +338,12 @@ if (! class_exists('ACF_To_REST_API_Controller')) {
 			return apply_filters('acf/rest_api/' . $this->type . '/prepare_item', $item, $request);
 		}
 
+		/**
+		 * Apply default list query params when absent.
+		 *
+		 * @param WP_REST_Request $request Request object.
+		 * @return void
+		 */
 		protected function set_default_parameters(&$request)
 		{
 			if ($request instanceof WP_REST_Request) {

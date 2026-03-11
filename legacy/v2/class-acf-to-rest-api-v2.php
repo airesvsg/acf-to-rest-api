@@ -10,9 +10,17 @@ if (! defined('ABSPATH')) {
 
 if (! class_exists('ACF_To_REST_API_V2')) {
 
+	/**
+	 * Bootstraps and registers legacy v2 controllers and routes.
+	 */
 	class ACF_To_REST_API_V2
 	{
 
+		/**
+		 * Load required legacy v2 endpoint classes.
+		 *
+		 * @return void
+		 */
 		public static function includes()
 		{
 			require_once dirname(__FILE__) . '/lib/endpoints/class-acf-to-rest-api-controller.php';
@@ -21,6 +29,11 @@ if (! class_exists('ACF_To_REST_API_V2')) {
 			require_once dirname(__FILE__) . '/lib/endpoints/class-acf-to-rest-api-attachment-controller.php';
 		}
 
+		/**
+		 * Register legacy v2 routes for configured resource types.
+		 *
+		 * @return void
+		 */
 		public static function create_rest_routes()
 		{
 			$default = ['user', 'comment', 'term', 'option'];
@@ -47,6 +60,11 @@ if (! class_exists('ACF_To_REST_API_V2')) {
 			}
 		}
 
+		/**
+		 * Render missing dependency notices.
+		 *
+		 * @return void
+		 */
 		public static function missing_notice()
 		{
 			if (! ACF_To_REST_API::is_plugin_active('rest-api')) {
