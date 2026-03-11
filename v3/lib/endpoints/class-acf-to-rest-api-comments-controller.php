@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * v3 comments endpoint controller.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

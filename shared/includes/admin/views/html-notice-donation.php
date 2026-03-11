@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Admin view: donation notice.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

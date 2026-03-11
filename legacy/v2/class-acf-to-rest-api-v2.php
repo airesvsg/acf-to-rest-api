@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Legacy v2 bootstrap for ACF to REST API endpoints.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

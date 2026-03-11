@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Adds and manages ACF field REST-related settings.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

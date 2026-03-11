@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * v3 bootstrap and route registration for ACF to REST API.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

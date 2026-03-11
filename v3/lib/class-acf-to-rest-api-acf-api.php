@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * ACF API adapter used by REST controllers.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * v3 posts endpoint controller.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

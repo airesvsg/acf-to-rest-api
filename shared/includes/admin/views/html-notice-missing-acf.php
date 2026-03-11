@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Admin view: missing ACF dependency notice.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

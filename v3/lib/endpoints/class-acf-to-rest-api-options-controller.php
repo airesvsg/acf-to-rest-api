@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * v3 options endpoint controller.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

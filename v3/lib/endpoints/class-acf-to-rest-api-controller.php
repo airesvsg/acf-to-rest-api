@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Base v3 endpoint controller for ACF REST integration.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

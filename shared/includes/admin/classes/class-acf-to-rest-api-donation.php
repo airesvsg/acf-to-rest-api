@@ -6,20 +6,48 @@ if (! defined('ABSPATH')) {
 
 if (! class_exists('ACF_To_REST_API_Donation')) {
 
+	/**
+	 * Handles donation notice display and dismissal in the WordPress admin.
+	 */
 	class ACF_To_REST_API_Donation
 	{
 
+		/**
+		 * External donation link used in plugin notices and settings.
+		 *
+		 * @var string
+		 */
 		const DONATION_URL = 'https://www.paypal.com/donate?hosted_button_id=P4DVDKW4ZV7GE&source=url';
 
+		/**
+		 * User meta key used to track dismissed version.
+		 *
+		 * @var string
+		 */
 		private static $version_meta = 'acf_to_rest_api_donation_version';
 
+		/**
+		 * Nonce action for AJAX dismissal endpoint.
+		 *
+		 * @var string
+		 */
 		private static $action_nonce = 'acf-to-rest-api-ajax-nonce';
 
+		/**
+		 * Initialize hooks for donation notice behavior.
+		 *
+		 * @return void
+		 */
 		public static function init()
 		{
 			self::hooks();
 		}
 
+		/**
+		 * Register admin hooks and AJAX handlers.
+		 *
+		 * @return void
+		 */
 		private static function hooks()
 		{
 			if (self::show()) {
@@ -30,11 +58,21 @@ if (! class_exists('ACF_To_REST_API_Donation')) {
 			add_action('admin_enqueue_scripts', [__CLASS__, 'admin_enqueue_styles']);
 		}
 
+		/**
+		 * Enqueue admin styles for the donation notice.
+		 *
+		 * @return void
+		 */
 		public static function admin_enqueue_styles()
 		{
 			wp_enqueue_style('acf_to_rest_api_donation', plugins_url('assets/css/acf-to-rest-api-donation.css', dirname(__FILE__) . '/../../../../'), [], ACF_To_REST_API::VERSION);
 		}
 
+		/**
+		 * Enqueue admin scripts and localize AJAX settings.
+		 *
+		 * @return void
+		 */
 		public static function admin_enqueue_scripts()
 		{
 			wp_enqueue_script('acf_to_rest_api_donation', plugins_url('assets/js/acf-to-rest-api-donation.js', dirname(__FILE__) . '/../../../../'), ['jquery'], ACF_To_REST_API::VERSION, true);
@@ -44,11 +82,21 @@ if (! class_exists('ACF_To_REST_API_Donation')) {
 			]);
 		}
 
+		/**
+		 * Render the donation notice markup.
+		 *
+		 * @return void
+		 */
 		public static function donation_notice()
 		{
 			include dirname(__FILE__) . '/../views/html-notice-donation.php';
 		}
 
+		/**
+		 * AJAX handler for dismissing the donation notice for the current user.
+		 *
+		 * @return void
+		 */
 		public static function dismiss_notice()
 		{
 			if (! is_user_logged_in()) {
@@ -65,6 +113,11 @@ if (! class_exists('ACF_To_REST_API_Donation')) {
 			exit;
 		}
 
+		/**
+		 * Determine whether the donation notice should be shown.
+		 *
+		 * @return bool
+		 */
 		private static function show()
 		{
 			$version = null;

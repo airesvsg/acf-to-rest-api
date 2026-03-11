@@ -1,4 +1,8 @@
 <?php
+
+/**
+ * Admin view: settings section description.
+ */
 if (! defined('ABSPATH')) {
 	exit;
 }

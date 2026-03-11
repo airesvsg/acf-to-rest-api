@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Admin view: missing REST API dependency notice.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Admin view: settings field markup.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Legacy v2 attachment endpoint controller.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

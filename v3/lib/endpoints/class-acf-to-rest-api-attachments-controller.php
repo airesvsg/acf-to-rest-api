@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * v3 attachments endpoint controller.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }

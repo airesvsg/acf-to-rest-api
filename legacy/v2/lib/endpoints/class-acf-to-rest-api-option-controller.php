@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * Legacy v2 options endpoint controller.
+ */
+
 if (! defined('ABSPATH')) {
 	exit;
 }
