@@ -5,8 +5,9 @@
  * Description: Exposes Advanced Custom Fields Endpoints in the WordPress REST API
  * Author: Aires Gonçalves
  * Author URI: http://github.com/airesvsg
- * Version: 3.3.5
  * Plugin URI: http://github.com/airesvsg/acf-to-rest-api
+ * Update URI: https://github.com/SayHelloGmbH/acf-to-rest-api
+ * Version: 3.3.5
  */
 
 if (! defined('ABSPATH')) {
