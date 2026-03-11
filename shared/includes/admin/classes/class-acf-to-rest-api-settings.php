@@ -90,11 +90,25 @@ if (! class_exists('ACF_To_REST_API_Settings')) {
 				return;
 			}
 
-			if (isset($_POST['acf_to_rest_api_settings'])) {
-				$settings = $_POST['acf_to_rest_api_settings'];
-				if (array_key_exists('request_version', $settings)) {
-					update_option('acf_to_rest_api_request_version', absint($settings['request_version']));
-				}
+			if (! isset($_POST['acf_to_rest_api_settings'])) {
+				return;
+			}
+
+			if (! current_user_can('manage_options')) {
+				return;
+			}
+
+			if (! isset($_POST['acf_to_rest_api_settings_nonce'])) {
+				return;
+			}
+
+			if (! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['acf_to_rest_api_settings_nonce'])), 'acf_to_rest_api_settings_save')) {
+				return;
+			}
+
+			$settings = wp_unslash($_POST['acf_to_rest_api_settings']);
+			if (is_array($settings) && array_key_exists('request_version', $settings)) {
+				update_option('acf_to_rest_api_request_version', absint($settings['request_version']));
 			}
 		}
 	}
