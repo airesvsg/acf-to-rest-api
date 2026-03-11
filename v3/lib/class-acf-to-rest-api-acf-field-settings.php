@@ -7,7 +7,9 @@ if (! defined('ABSPATH')) {
 if (! class_exists('ACF_To_REST_API_ACF_Field_Settings')) {
 	class ACF_To_REST_API_ACF_Field_Settings
 	{
-		private function __construct() {}
+		private function __construct()
+		{
+		}
 
 		public static function hooks()
 		{
@@ -63,7 +65,7 @@ if (! class_exists('ACF_To_REST_API_ACF_Field_Settings')) {
 						]); ?>
 					</td>
 				</tr>
-			<?php
+				<?php
 			}
 		}
 
@@ -101,7 +103,7 @@ if (! class_exists('ACF_To_REST_API_ACF_Field_Settings')) {
 						]); ?>
 					</td>
 				</tr>
-<?php
+				<?php
 			}
 		}
 	}
