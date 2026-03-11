@@ -114,9 +114,9 @@ The fields should be sent into the key `fields`.
 
 ```HTML
 <form action="http://localhost/wp-json/acf/v3/posts/1" method="POST">
-  <?php 
+  <?php
     // https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/
-    wp_nonce_field( 'wp_rest' ); 
+    wp_nonce_field( 'wp_rest' );
   ?>
   <label>Site: <input type="text" name="fields[site]"></label>
   <button type="submit">Save</button>
@@ -127,9 +127,9 @@ The fields should be sent into the key `fields`.
 
 ```HTML
 <form action="http://localhost/wp-json/wp/v2/posts/1" method="POST">
-  <?php 
+  <?php
     // https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/
-    wp_nonce_field( 'wp_rest' ); 
+    wp_nonce_field( 'wp_rest' );
   ?>
   <label>Title: <input type="text" name="title"></label>
   <h3>ACF</h3>
@@ -150,9 +150,9 @@ Now, the fields should be sent into the key `acf_fields`
 
 ```HTML
 <form action="http://localhost/wp-json/acf/v3/posts/1" method="POST">
-  <?php 
+  <?php
     // https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/
-    wp_nonce_field( 'wp_rest' ); 
+    wp_nonce_field( 'wp_rest' );
   ?>
   <label>Site: <input type="text" name="acf_fields[site]"></label>
   <button type="submit">Save</button>
